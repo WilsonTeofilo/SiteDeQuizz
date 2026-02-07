@@ -1,57 +1,65 @@
-<?php 
+<?php
 session_start();
-$login = ["augusto","semamor","adrya","Veigh","bolacha"];
-$senha = ["jeromel","semcapa","garrafinha","romantico","adria"];
 
-if ($_SERVER['REQUEST_METHOD']=== 'POST' && (isset($_POST['Entrar']))){
-$user = $_POST['login'];
-$password = $_POST['senha'];
+// Inicializa a "lista" de usuários caso ela ainda não exista na sessão
+if (!isset($_SESSION['usuarios'])) {
+    $_SESSION['usuarios'] = [
+        "augusto" => "jeromel",
+        "semamor" => "semcapa",
+        "adrya"   => "garrafinha",
+        "Veigh"   => "romantico",
+        "bolacha" => "adria"
+    ];
+}
 
-for ($cont=0; $cont<count($login); $cont++){
-    if ($user === $login[$cont] && $password === $senha[$cont] ){
-    $_SESSION['logado'] = $login[$cont];
-    header("Location: quizz\selecoes.php");
-    exit;
+$mensagem = "";
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_POST['Entrar'])) {
+        $user = $_POST['login'];
+        $pass = $_POST['senha'];
+
+        // Verifica se o usuário existe e se a senha confere
+        if (isset($_SESSION['usuarios'][$user]) && $_SESSION['usuarios'][$user] === $pass) {
+            $_SESSION['logado'] = $user;
+            header("Location: quizz/selecoes.php");
+            exit;
+        } else {
+            $mensagem = "Usuário ou senha incorretos!";
+        }
     }
 
+    if (isset($_POST['Cadastrar'])) {
+        header("Location: cadastro/cadastro.php");
+        exit;
+    }
 }
-}
-
-if ($_SERVER['REQUEST_METHOD']=== 'POST' && $user != $login){
-        echo "<h1>Usuário ou senha incorreto/ não cadastrado</h1>"; 
-}
-
-if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['Cadastrar'])){
-    header("Location: cadastro\cadastro.php");
-    exit;
-}
-
 ?>
-
 
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="estilo.css">
-    <title>Document</title>
+    <title>Login</title>
 </head>
 <body>
+    <form action="index.php" method="post">
+        <h1>LOGIN</h1>
+        <?php if ($mensagem): ?>
+            <p style="color: #ff3b3b; text-align: center; font-weight: bold;"><?php echo $mensagem; ?></p>
+        <?php endif; ?>
 
-<form action="<?php echo  htmlspecialchars($_SERVER['PHP_SELF'])?>" method="post">
-
-<label for="name"> USERNAME:</label>
-<input type="text" name="login" required maxlength="20" autocomplete="off">
-<label for="senha"> SENHA:</label>
-<input type="password" name="senha" required maxlength="21">
- 
-<div class="botoes">
-<input class="butao"  type="submit" name="Entrar" value="Entrar">
-<input class="butao" type="submit" name="Cadastrar" value="Cadastrar">
-</div>
-
-</form>
-    
+        <label>USERNAME:</label>
+        <input type="text" name="login" required maxlength="20" autocomplete="off">
+        
+        <label>SENHA:</label>
+        <input type="password" name="senha" required maxlength="21">
+        
+        <div class="botoes">
+            <input class="butao" type="submit" name="Entrar" value="Entrar">
+            <input class="butao" type="submit" name="Cadastrar" value="Cadastrar">
+        </div>
+    </form>
 </body>
 </html>
